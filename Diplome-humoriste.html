@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Diplôme Humoristique</title>
+    <!-- Importation de html2canvas pour convertir le HTML en Image -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Google Fonts pour de jolies polices rétro/diplôme -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Great+Vibes&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #8a2be2;
+            --secondary: #4b0082;
+            --bg: #f5f6fa;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #333;
+        }
+
+        h1 {
+            color: var(--secondary);
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        /* Formulaire */
+        .form-container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 30px;
+            box-sizing: border-box;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px border #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+        }
+
+        button:hover {
+            background: var(--secondary);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* Preview du Diplôme (Le rendu visuel) */
+        .diploma-wrapper {
+            overflow-x: auto; /* Permet le scroll horizontal sur mobile */
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        #diploma {
+            width: 650px;
+            height: 450px;
+            background: #fffdf0; /* Couleur papier parchemin */
+            border: 15px double #b8860b; /* Bordure dorée rétro */
+            padding: 30px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+
+        /* Décorations de coin rétro */
+        #diploma::before {
+            content: "★";
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: #b8860b;
+            font-size: 20px;
+        }
+        #diploma::after {
+            content: "★";
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            color: #b8860b;
+            font-size: 20px;
+        }
+
+        .diploma-header {
+            font-family: 'Cinzel', serif;
+            font-size: 28px;
+            color: #8b6508;
+            letter-spacing: 2px;
+            border-bottom: 2px solid #b8860b;
+            padding-bottom: 5px;
+            margin-top: 10px;
+        }
+
+        .diploma-certified {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #555;
+            margin-top: 15px;
+        }
+
+        .diploma-name {
+            font-family: 'Great Vibes', cursive;
+            font-size: 45px;
+            color: #222;
+            margin: 10px 0;
+            border-bottom: 1px dashed #ccc;
+            min-width: 300px;
+            display: inline-block;
+        }
+
+        .diploma-text {
+            font-size: 16px;
+            color: #444;
+            max-width: 80%;
+            line-height: 1.5;
+            font-style: italic;
+        }
+
+        .diploma-footer {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 10px;
+        }
+
+        .signature-block {
+            border-top: 1px solid #777;
+            width: 150px;
+            font-size: 12px;
+            color: #666;
+            padding-top: 5px;
+        }
+
+        .signature-block span {
+            font-family: 'Great Vibes', cursive;
+            font-size: 20px;
+            display: block;
+            margin-bottom: -5px;
+            color: #111;
+        }
+
+        /* Sceau décoratif */
+        .seal {
+            width: 65px;
+            height: 65px;
+            background: #b22222;
+            border-radius: 50%;
+            color: gold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 10px;
+            text-transform: uppercase;
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+            transform: rotate(-10deg);
+        }
+
+        #download-btn {
+            background: #27ae60;
+            margin-top: 20px;
+            max-width: 250px;
+        }
+        #download-btn:hover {
+            background: #219150;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🏆 Générateur de Diplômes Insolites</h1>
+    <p class="subtitle">Créez un diplôme personnalisé pour vos amis et téléchargez-le instantanément !</p>
+
+    <!-- Formulaire utilisateur -->
+    <div class="form-container">
+        <div class="form-group">
+            <label for="input-name">Nom du récipiendaire :</label>
+            <input type="text" id="input-name" placeholder="Ex: Jean Lassalle" value="Jean Culasse">
+        </div>
+        
+        <div class="form-group">
+            <label for="select-type">Type de diplôme :</label>
+            <select id="select-type">
+                <option value="procrastination">Master en Procrastination Professionnelle</option>
+                <option value="fatigue">Doctorat d'État en Fatigue Chronique</option>
+                <option value="mauvaise-foi">Grand Prix de la Mauvaise Foi</option>
+                <option value="retard">Brevet de Retard de Plus de 30 Minutes</option>
+            </select>
+        </div>
+
+        <button onclick="updateDiploma()">Générer le diplôme</button>
+    </div>
+
+    <!-- Zone de rendu visuel (Le Diplôme) -->
+    <div class="diploma-wrapper">
+        <div id="diploma">
+            <div class="diploma-header">DIPLÔME OFFICIEL</div>
+            <div class="diploma-certified">Décerné solennellement à</div>
+            <div class="diploma-name" id="diploma-recipient">Jean Culasse</div>
+            <div class="diploma-text" id="diploma-description">
+                Pour son aptitude légendaire à repousser au surlendemain ce qui aurait dû être fait la semaine dernière, sans aucune once de culpabilité.
+            </div>
+            
+            <div class="diploma-footer">
+                <div class="signature-block">
+                    <span>Le Lit</span>
+                    Président du Canapé
+                </div>
+                <div class="seal">Approuvé</div>
+                <div class="signature-block">
+                    <span>La Flemme</span>
+                    La Grande flemme
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bouton de téléchargement -->
+    <button id="download-btn" onclick="downloadDiploma()">Télécharger l'image (PNG)</button>
+
+    <script>
+        // Textes humoristiques selon l'option choisie
+        const texts = {
+            "procrastination": "Pour son aptitude légendaire à repousser au surlendemain ce qui aurait dû être fait la semaine dernière, sans aucune once de culpabilité.",
+            "fatigue": "Certifié capable de bailler même après une nuit de 14h de sommeil et de déclarer être fatigué(e) dès le saut du lit.",
+            "mauvaise-foi": "Pour son talent exceptionnel à ne JAMAIS admettre ses torts, préférant inventer une faille spatio-temporelle pour justifier ses erreurs.",
+            "retard": "Décerné pour sa constance remarquable à prononcer la phrase mythique 'Je pars de chez moi, j'arrive dans 5 min' alors qu'il/elle est encore en pyjama."
+        };
+
+        // Signatures humoristiques associées
+        const signatures = {
+            "procrastination": { sig1: "Le Lit", title1: "Président du Canapé", sig2: "La Flemme", title2: "La Grande Flemme" },
+            "fatigue": { sig1: "Le Réveil", title1: "Ennemi juré", sig2: "La Sieste", title2: "Directrice Générale" },
+            "mauvaise-foi": { sig1: "Moi-Même", title1: "Qui n'a rien fait", sig2: "C'est Pas Moi", title2: "Coupable Idéal" },
+            "retard": { sig1: "La SNCF", title1: "Parrain Officiel", sig2: "Le Gps", title2: "Perdu en route" }
+        };
+
+        // Fonction pour mettre à jour le diplôme avec les données entrées
+        function updateDiploma() {
+            const name = document.getElementById("input-name").value || "Sans Nom";
+            const type = document.getElementById("select-type").value;
+            
+            // Met à jour le nom
+            document.getElementById("diploma-recipient").innerText = name;
+            
+            // Met à jour la description
+            document.getElementById("diploma-description").innerText = texts[type];
+            
+            // Met à jour les signatures
+            const footer = document.querySelector(".diploma-footer");
+            footer.innerHTML = `
+                <div class="signature-block">
+                    <span>${signatures[type].sig1}</span>
+                    ${signatures[type].title1}
+                </div>
+                <div class="seal">Approuvé</div>
+                <div class="signature-block">
+                    <span>${signatures[type].sig2}</span>
+                    ${signatures[type].title2}
+                </div>
+            `;
+        }
+
+        // Fonction pour transformer le HTML en PNG et lancer le téléchargement
+        function downloadDiploma() {
+            const diploma = document.getElementById("diploma");
+            
+            // Utilisation de html2canvas
+            html2canvas(diploma, {
+                scale: 2, // Augmente la qualité de l'image
+                useCORS: true // Évite les bugs de polices
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `diplome_${document.getElementById("input-name").value.replace(/\s+/g, '_')}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+    </script>
+</body>
+</html>
